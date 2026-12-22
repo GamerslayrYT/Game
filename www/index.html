@@ -4,7 +4,7 @@
 <canvas id="c" width="480" height="300"></canvas><div id="hud"></div><div id="ui"></div>
 <div>WASD move · Shift run · C sneak · E interact / repair / enter car · move to drive · Space attack · B barricade door · I inventory · K craft<br><span id="sv"></span></div>
 <script>
-const $=id=>document.getElementById(id),X=$('c').getContext('2d'),T=16,W=360,H=380;
+const $=id=>document.getElementById(id),X=$('c').getContext('2d'),T=16,W=440,H=480;
 // DATA
 const ITEMS={beans:{n:'Canned beans',w:.5,food:30},apple:{n:'Apple',w:.2,food:12,drink:5,rot:3},water:{n:'Water bottle',w:1,drink:35},bandage:{n:'Bandage',w:.1,heal:20},plank:{n:'Plank',w:1.5},nails:{n:'Nails',w:.2},bat:{n:'Baseball bat',w:2,dmg:34},knife:{n:'Kitchen knife',w:.4,dmg:22},parts:{n:'Car parts',w:2}};
 const LOOT={house:['beans','apple','water','bandage','knife','nails'],shop:['beans','beans','water','water','apple','bandage','parts'],shed:['plank','parts','nails','bat','parts'],road:[]};
@@ -222,14 +222,18 @@ function building(x,y,w,h,t,floors,slot){const m=g.m,cells=(bx,by,upper)=>{for(l
 function expand(){const m=g.m,slot={n:0};Object.assign(g,{B:HOUSES.map(b=>[...b]),link:{},lines:{},crops:{}});
  for(let y=GH;y<H;y++)m[y].fill(14);
  for(const[x,y,w,h]of HOUSES)for(let i=2;i<w-2;i+=3){if(m[y][x+i]==3)m[y][x+i]=9;if(m[y+h-1][x+i]==3)m[y+h-1][x+i]=9}
- for(const y of[23,90,140,215])for(let x=0;x<W;x++)for(let j=0;j<6;j++)m[y+j][x]=1;for(const x of[76,150,250])for(let y=0;y<GH;y++)for(let j=0;j<6;j++)m[y][x+j]=1;
+ for(const y of[23,90,140,215,270])for(let x=0;x<W;x++)for(let j=0;j<6;j++)m[y+j][x]=1;for(const x of[76,150,250,350])for(let y=0;y<GH;y++)for(let j=0;j<6;j++)m[y][x+j]=1;
  let n=0;for(const y of[6,34,51,68,110])for(const x of[160,178,196,214])building(x,y,13,11,n%3?'house':'shop',n++%5?2:3,slot);
  for(const y of[40,56,72])for(const x of[84,100,116,132])building(x,y,11,10,n%4?'house':'shop',n++%3?1:2,slot);
  for(const[x,y]of[[8,62],[8,105],[90,105],[8,158],[90,158],[190,158]]){building(x,y,9,8,'house',2,slot);building(x+12,y,9,8,'shed',1,slot);for(let j=y+10;j<y+20;j++)for(let i=x;i<x+22;i++)m[j][i]=12}
  g.z=g.z.filter(z=>z.y<GH*T&&!solid(tile(z.x,z.y)));while(g.z.length<420){const city=g.z.length<200,x=city?150+rnd(88):rnd(W),y=rnd(city?130:GH);if([0,1].includes(m[y][x])&&Math.hypot(x-11,y-10)>18)g.z.push({x:x*T+8,y:y*T+8,hp:60,s:'wander',a:Math.random()*7,tt:0,cd:0,v:rnd(3)})}
- let q=0;for(const[xs,ys]of[[[262,280,298,316,334],[10,40,60,105,160,232,255]],[[20,40,100,120,170,190],[190,232,255]]])for(const y of ys)for(const x of xs)building(x,y,11,10,['house','police','shop','clinic','house','shed'][q++%6],1,slot);
+ let q=0;for(const[xs,ys]of[[[262,280,298,316,334],[10,40,60,105,160,232,255]],[[20,40,100,120,170,190],[190,232,255]],[[365,387,409],[12,42,72,102,132,162,192,222,252]]])for(const y of ys)for(const x of xs)building(x,y,11,10,['house','police','shop','clinic','house','shed'][q++%6],1,slot);
  g.z=g.z.filter(z=>!solid(tile(z.x,z.y)));g.p.wear={id:'tee',age:0,wet:0};ui()}
-const prevNew=newGame;newGame=()=>{crafting=false;prevNew();expand();for(const[x,y]of[[100,92.5],[170,92.5],[152.5,60],[78.5,115],[40,142.5]])g.cars.push({x:x*T,y:y*T,a:x==152.5||x==78.5?1.57:0,v:0,hp:30+rnd(70),col:'#888f99'})};
+const prevNew=newGame;newGame=()=>{crafting=false;prevNew();expand();
+ // Start each new run inside a randomly selected ground-floor house.
+ const homes=(g.B||[]).filter(b=>b[4]=='house'&&!b[5]&&b[2]>=7&&b[3]>=7);
+ const home=homes[rnd(homes.length)];if(home){const spots=[];for(let y=home[1]+2;y<home[1]+home[3]-2;y++)for(let x=home[0]+2;x<home[0]+home[2]-2;x++)if(g.m[y]?.[x]===2)spots.push([x,y]);if(spots.length){const [sx,sy]=spots[rnd(spots.length)];g.p.x=sx*T+8;g.p.y=sy*T+8;}}
+ for(const[x,y]of[[100,92.5],[170,92.5],[152.5,60],[78.5,115],[40,142.5]])g.cars.push({x:x*T,y:y*T,a:x==152.5||x==78.5?1.57:0,v:0,hp:30+rnd(70),col:'#888f99'});};
 newGame();
 </script>
 <style>
@@ -250,7 +254,7 @@ canvas+div,#ui,#menu{position:fixed;margin:0}
 $('pad').innerHTML=[['RUN','shift'],['SNEAK','c'],['MENU','m'],['BAG','i'],['BLOCK','b'],['USE','e'],['MAKE','k'],['',''],['HIT',' ']].map(([t,k])=>k?`<button data-k="${k}">${t}</button>`:'<span></span>').join('');
 $('pad').onpointerdown=e=>{const k=e.target.dataset.k;if(!k)return;e.preventDefault();
  if(k=='k'){crafting=!crafting;open=null;$('ui').hidden=!crafting;ui()}else if(k=='m')openMenu();else if(k=='shift'||k=='c'){keys[k]=!keys[k];e.target.classList.toggle('on',keys[k])}
- else{onkeydown({key:k,preventDefault(){}});delete keys[k];if(k=='e'&&open)$('ui').hidden=false}};
+ else{onkeydown({key:k,preventDefault(){}});delete keys[k];}};
 const j=$('joy'),stop=()=>{keys.w=keys.a=keys.s=keys.d=0},steer=e=>{const r=j.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,far=Math.hypot(x,y)>12;
  keys.a=far&&x<-Math.abs(y)*.4;keys.d=far&&x>Math.abs(y)*.4;keys.w=far&&y<-Math.abs(x)*.4;keys.s=far&&y>Math.abs(x)*.4};
 j.onpointerdown=e=>{j.setPointerCapture(e.pointerId);steer(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))steer(e)};j.onpointerup=j.onpointercancel=stop;
