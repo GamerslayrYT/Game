@@ -285,3 +285,4 @@ const upright=matchMedia('(orientation:portrait) and (pointer:coarse)'),u=update
 let old='';draw=n=>{d(n);const p=g.p,h=[['HEALTH',p.hp,'#c4483c'],['STAMINA',p.st,'#d0b24a'],['FOOD',p.food,'#b9773a'],['WATER',p.water,'#4a8fc4'],['ENERGY',100-p.tired,'#7aa35a']].map(([t,v,c])=>`<p>${t}<i><b style="width:${Math.max(0,v)|0}%;background:${c}"></b></i></p>`).join('')+`<p>HELD ${ITEMS[p.eq]?.n||'Fists'}</p><p>WEARING ${ITEMS[p.wear?.id]?.n||'Nothing'} ${p.wear?.wet>20?'(wet)':''}</p>`;if(h!=old)$('bars').innerHTML=old=h}}
 </script>
 <script src="extra.js"></script>
+<script src="world.js"></script>
