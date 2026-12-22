@@ -5,3 +5,5 @@ The game is in `www/index.html`.
 
 ## Character art
 Save the two SpriteCook images as `www/survivors.png` and `www/zombies.png`. The game cuts them apart at load.
+
+Expansion code: www/world.js. MAP (M), RADIO (R).
