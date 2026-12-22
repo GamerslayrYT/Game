@@ -1,0 +1,7 @@
+# DEADLANDS
+Upload these files to the root of a GitHub repo (branch of your choice).
+Open Actions > Build APK, wait for it to finish, download the `deadlands-apk` artifact, unzip and install.
+The game is in `www/index.html`.
+
+## Character art
+Save the two SpriteCook images as `www/survivors.png` and `www/zombies.png`. The game cuts them apart at load.
