@@ -81,6 +81,8 @@ function update(dt){const p=g.p;if(p.hp<=0)return;const dx=!!keys.d-!!keys.a,dy=
 // RENDER: placeholder pixel art
 const COL=['#35492f','#3b3d3f','#7a6248','#a39a86','#6b3f22','#2e2318','#8b6a3a','#35492f','#7d3540','#a39a86','#7a6248','#7a6248','#5a3d22','#7a6248','#090b0a','#35492f'];
 const rect=(c,x,y,w,h)=>{X.fillStyle=c;X.fillRect(x|0,y|0,w,h)};
+// stable 0..1 value per tile, used for ground and wall detail
+const hash=(x,y,s=0)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s,1274126177)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
 function person(x,y,shirt,skin,step){rect('#0005',x-5,y+4,10,3);rect('#222',x-3,y+2,2,4+step);rect('#222',x+1,y+2,2,5-step);rect(shirt,x-4,y-3,8,6);rect(skin,x-3,y-9,6,6);rect('#241a12',x-3,y-10,6,2)}
 function draw(now){const p=g.p,cx=Math.max(0,Math.min(W*T-480,CAM().x-240))|0,cy=Math.max(0,Math.min(H*T-300,CAM().y-150))|0,step=now/180&1;X.save();X.translate(-cx,-cy);
  for(let y=cy/T|0;y<(cy+300)/T&&y<H;y++)for(let x=cx/T|0;x<(cx+480)/T&&x<W;x++){const a=x*T,b=y*T,v=up()&&!g.B.some(q=>inB(q,p.x,p.y)&&inB(q,a,b))?14:g.m[y][x];rect(COL[v],a,b,T,T);
