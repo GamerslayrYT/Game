@@ -1,5 +1,5 @@
-// WI-FI MULTIPLAYER: two devices, host runs the world. WebRTC, no server or internet.
-let pc,dc,linked,shadow,gOpen=null,tick=0,hosting=false,buf='',sentKeys='';
+// WI-FI MULTIPLAYER: two devices, host runs the world. local network, no server or internet.
+let dc,linked,shadow,gOpen=null,tick=0,hosting=false,buf='',sentKeys='';
 const up_=()=>dc?.readyState=='open',isGuest=()=>!!g.guest,send=o=>{if(!up_()||dc.bufferedAmount>2e6)return;const s=JSON.stringify(o);for(let i=0;i<s.length;i+=16000)dc.send((i+16000<s.length?'+':'.')+s.slice(i,i+16000))};
 function link(){g.lan=1;g.p2??={x:g.p.x,y:g.p.y,hp:100,st:100,fx:0,fy:1,cd:0,stress:0,drive:null,tr:[],inv:g.p.inv};linked=g;shadow=g.m.map(r=>r.slice());gOpen=null;send({full:g})}
 const near2=o=>[g.p,g.p2].some(p=>Math.abs(o.x-p.x)<420&&Math.abs(o.y-p.y)<320);
@@ -26,24 +26,29 @@ const clickN=$('ui').onclick;$('ui').onclick=e=>{const b=e.target.closest('butto
 const toolN=tools.onclick;tools.onclick=e=>{if(isGuest()&&e.target.textContent=='RADIO')return send({act:'r'});toolN(e)};
 const svN=$('sv').onclick;$('sv').onclick=e=>{if(isGuest()){if(e.target.dataset.s)return say('Only the host can save.');dc.close();delete g.guest}svN(e)};
 const newN=newGame;newGame=()=>{if(isGuest()){dc?.close();delete g.guest}newN()};
-// pairing screen
-const box=document.createElement('div');box.hidden=true;box.style.cssText='position:fixed;inset:0;margin:0;max-width:none;z-index:10;background:#0d100e;padding:12px;overflow:auto;text-align:center;touch-action:pan-y;user-select:text;-webkit-user-select:text';
-box.innerHTML='<b>Wi-Fi multiplayer</b><p id="nstat"></p><textarea id="ncode" rows="4" style="width:90%;user-select:text;-webkit-user-select:text" placeholder="Paste the other phone\'s code here"></textarea><br><button data-n="host">1. Host</button><button data-n="join">Join (paste host code first)</button><button data-n="accept">Host: accept reply</button><button data-n="copy">Copy code</button><button data-n="back">Back</button>';document.body.append(box);
+// pairing screen: games on this Wi-Fi are listed, tap one to join
+const LAN=window.Capacitor?.Plugins?.Lan;
+const box=document.createElement('div');box.hidden=true;box.style.cssText='position:fixed;inset:0;margin:0;max-width:none;z-index:10;background:#0d100e;padding:12px;overflow:auto;text-align:center;touch-action:pan-y';
+box.innerHTML='<b>Wi-Fi multiplayer</b><p id="nstat"></p><div id="nlist"></div><button data-n="host">Host game</button><button data-n="join">Find games</button><button data-n="back">Back</button>';document.body.append(box);
 const stat=t=>$('nstat').textContent=t;
-const zip=async(s,T_)=>new Response(new Blob([s]).stream().pipeThrough(new T_('deflate-raw'))).arrayBuffer();
-const pack=async d=>btoa(String.fromCharCode(...new Uint8Array(await zip(JSON.stringify(d),CompressionStream))));
-const unpack=async c=>JSON.parse(new TextDecoder().decode(await zip(Uint8Array.from(atob(c.replace(/\s/g,'')),q=>q.charCodeAt(0)),DecompressionStream)));
-function wire(c,host){dc=c;hosting=host;buf='';c.onopen=()=>{if(host){link();M.hidden=true;box.hidden=true;say('Player 2 joined.')}else stat('Connected. Loading the world...')};
+let peerId=null;
+// looks like the old data channel, but runs over the Android LAN plugin
+function channel(id){return{id,readyState:'open',bufferedAmount:0,send(d){this.bufferedAmount+=d.length;LAN.send({id,data:d}).finally(()=>this.bufferedAmount-=d.length)},close(){this.readyState='closed';LAN.stop()}}}
+function wire(c,host){dc=c;hosting=host;buf='';peerId=c.id;
  c.onmessage=e=>{buf+=e.data.slice(1);if(e.data[0]=='.'){const m=JSON.parse(buf);buf='';receive(m)}};
- c.onclose=()=>{if(c!==dc)return;say('Connection lost.');if(isGuest()){box.hidden=false;stat('Disconnected. Press Back, then start or load a game.')}}}
-function peer(){dc=null;pc?.close();pc=new RTCPeerConnection({iceServers:[]});return pc}
-async function local(d){await pc.setLocalDescription(d);if(pc.iceGatheringState!='complete')await new Promise(r=>{pc.onicegatheringstatechange=()=>pc.iceGatheringState=='complete'&&r();setTimeout(r,3000)});$('ncode').value=await pack(pc.localDescription)}
-box.onclick=async e=>{const n=e.target.dataset.n,c=$('ncode');if(!n)return;try{
- if(n=='back')box.hidden=true;
- if(n=='copy'){c.select();try{await navigator.clipboard.writeText(c.value)}catch{document.execCommand('copy')}stat('Copied. Send it to the other phone.')}
- if(n=='host'){peer();wire(pc.createDataChannel('g'),true);await local(await pc.createOffer());stat('Send this code to player 2, then paste their reply here and press "accept reply".')}
- if(n=='join'){const offer=await unpack(c.value);peer();pc.ondatachannel=e=>wire(e.channel,false);await pc.setRemoteDescription(offer);await local(await pc.createAnswer());stat('Send this reply code back to the host and wait.')}
- if(n=='accept'){await pc.setRemoteDescription(await unpack(c.value));stat('Connecting...')}
-}catch{stat('That code did not work. Check it was copied in full, and do the steps in order.')}};
+ c.onclose=()=>{if(c!==dc)return;c.readyState='closed';say('Connection lost.');if(isGuest()){box.hidden=false;stat('Disconnected. Press Back, then start or load a game.')}};
+ LAN.hide();if(host){link();M.hidden=true;box.hidden=true;say('Player 2 joined.')}else{stat('Connected. Loading the world...');send({hello:1})}}
+let waiting=false;
+function reset(){waiting=false;dc?.readyState=='open'&&dc.close();dc=null;$('nlist').textContent='';LAN.stop()}
+if(LAN){
+ LAN.addListener('msg',e=>{if(!dc&&waiting&&e.id){waiting=false;wire(channel(e.id),true)}if(dc&&e.id==peerId)dc.onmessage(e)});
+ LAN.addListener('left',e=>{if(dc&&e.id==peerId)dc.onclose()});
+ LAN.addListener('fail',e=>stat(e.data));
+ LAN.addListener('found',f=>{if([...$('nlist').children].some(b=>b.textContent==f.name))return;const b=document.createElement('button');b.textContent=f.name;b.style.cssText='display:block;width:80%;margin:6px auto;padding:12px';
+  b.onclick=async()=>{stat('Connecting...');try{await LAN.join({host:f.host,port:f.port});wire(channel(0),false)}catch{stat('Could not connect. Tap Find games and try again.')}};$('nlist').append(b)})}
+box.onclick=async e=>{const n=e.target.dataset.n;if(!n)return;if(n=='back'){box.hidden=true;if(waiting){waiting=false;LAN.stop()}return}
+ if(!LAN)return stat('LAN play needs the Android app.');
+ reset();try{if(n=='host'){await LAN.host({name:`Deadlands, day ${g.day}`});waiting=true;stat('Waiting for player 2...')}
+  else{await LAN.find();stat('Games on this Wi-Fi. Tap one to join.')}}catch{stat('That did not work. Check Wi-Fi is on.')}};
 const renderN=render;render=()=>{renderN();const two=M.querySelector('[data-m=new2]');if(!two)return;two.innerHTML='Split controls (1 screen)';const b=document.createElement('button');b.textContent='Wi-Fi multiplayer';b.onclick=()=>{box.hidden=false;stat('Both phones on the same Wi-Fi or hotspot.')};two.before(b)};
 render();
