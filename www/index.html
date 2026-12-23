@@ -109,7 +109,7 @@ saves();newGame();addEventListener('DOMContentLoaded',()=>requestAnimationFrame(
 <script>
 // CHARACTERS: SpriteCook line-up sheets (survivors.png, zombies.png), cut apart at load.
 // Falls back to single PNGs, then to drawn shapes.
-const RS=3,CH=36;X.canvas.width=480*RS;X.canvas.height=300*RS;X.canvas.style.imageRendering='auto';
+const RS=3,CH=36;X.canvas.width=480*RS;X.canvas.height=300*RS;X.setTransform(RS,0,0,RS,0,0);X.imageSmoothingEnabled=false;X.canvas.style.imageRendering='auto';
 var ART={};
 const single=n=>{const im=new Image();im.onload=()=>ART[n]??={im,x:0,y:0,w:im.naturalWidth,h:im.naturalHeight};im.src=n+'.png'};
 function boxes(im,count){const W2=im.naturalWidth,H2=im.naturalHeight,even=()=>Array.from({length:count},(_,i)=>({im,x:i*W2/count,y:0,w:W2/count,h:H2}));

@@ -63,14 +63,17 @@ const drW=draw;draw=now=>{drW(now);const p=g.p,x=X0(),cx=Math.max(0,Math.min(W*T
  X.fillStyle='#eee';X.font='9px monospace';X.fillText(`${district(p.x,p.y)} · ${WX[x.w]} · ${x.temp.toFixed(1)}°C · Power ${powered()?'ON':'OFF'} · ${weight().toFixed(1)}/${cap()}kg${x.bleed?' · BLEEDING':''}`,6,23)};
 // map: tap to add a marker
 const O=document.createElement('div');O.id='map';O.hidden=true;O.style.cssText='position:fixed;inset:0;margin:0;max-width:none;z-index:7;background:#090b0aee;text-align:center';
-O.innerHTML='<button>Zoom</button><button>Safehouse here</button><button>Close</button><br><canvas width="440" height="280" style="height:80%;width:auto;max-width:100%"></canvas><br><small></small>';document.body.append(O);
+O.innerHTML='<button type="button" data-map-action="zoom">Zoom</button><button type="button" data-map-action="safehouse">Safehouse here</button><button type="button" data-map-action="close">Close map ✕</button><br><canvas width="440" height="280" style="height:80%;width:auto;max-width:100%"></canvas><br><small></small>';document.body.append(O);
 const C=O.querySelector('canvas'),Q=C.getContext('2d');let zoom=1,view;
 function paint(){const x=X0(),w=440/zoom,h=280/zoom,l=zoom>1?g.p.x/T-w/2:0,t=zoom>1?g.p.y/T-h/2:0;view={l,t};Q.setTransform(zoom,0,0,zoom,-l*zoom,-t*zoom);Q.fillStyle='#000';Q.fillRect(l,t,w,h);
  for(const k in x.seen){const[a,b]=k.split(',').map(n=>n*16);for(let j=b;j<b+16&&j<GH;j++)for(let i=a;i<a+16&&i<W;i++){const v=g.m[j][i];Q.fillStyle=v==1?'#888':v==3?'#d9a066':v==7?'#1e3320':'#35492f';Q.fillRect(i,j,1,1)}}
  Q.fillStyle='#fff';Q.font=`${9/Math.sqrt(zoom)}px monospace`;for(const[n,a,b]of[['Old Suburbs',5,20],['Farmland',5,130],['Residential',80,60],['Downtown',170,100],['Police & Hospital',255,140],['Industrial',365,200]])Q.fillText(n,a,b);
  for(const m of[...x.marks,{...g.p,c:'#f33'}]){Q.fillStyle=m.c;Q.fillRect(m.x/T-2,m.y/T-2,4,4)}O.querySelector('small').textContent='Tap to mark. Skills: '+(Object.keys(x.sk).map(k=>k+' '+level(k)).join(', ')||'none yet')}
 function showMap(){O.hidden=!O.hidden;if(!O.hidden)paint()}
-O.onclick=e=>{const s=e.target.textContent;if(s=='Close')O.hidden=true;else if(s=='Zoom'){zoom=zoom==4?1:zoom*2;paint()}else if(s=='Safehouse here'){X0().marks.push({x:g.p.x,y:g.p.y,c:'#4cf'});paint()}
+O.onclick=e=>{const action=e.target.closest('[data-map-action]')?.dataset.mapAction;if(action==='close'){O.hidden=true;return}if(action==='zoom'){zoom=zoom==4?1:zoom*2;paint();return}if(action==='safehouse'){X0().marks.push({x:g.p.x,y:g.p.y,c:'#4cf'});paint();return}
  else if(e.target==C){const r=C.getBoundingClientRect(),k=Math.min(r.width/440,r.height/280);X0().marks.push({x:(view.l+(e.clientX-r.left-(r.width-440*k)/2)/k/zoom)*T,y:(view.t+(e.clientY-r.top)/k/zoom)*T,c:'#d6f'});paint()}};
 const tools=document.createElement('div');tools.style.cssText='position:fixed;top:52px;left:4px;margin:0;z-index:2';tools.innerHTML='<button>MAP</button><button>RADIO</button>';document.body.append(tools);
 tools.onclick=e=>{if(paused())return;e.target.textContent=='MAP'?showMap():radio()};
+
+// Close the map reliably with Escape; M toggles it from the keyboard.
+document.addEventListener('keydown',e=>{if(O.hidden)return;if(e.key==='Escape'){e.preventDefault();O.hidden=true}else if(e.key.toLowerCase()==='m'){e.preventDefault();showMap()}});
