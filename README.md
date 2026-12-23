@@ -7,3 +7,5 @@ The game is in `www/index.html`.
 Save the two SpriteCook images as `www/survivors.png` and `www/zombies.png`. The game cuts them apart at load.
 
 Expansion code: www/world.js. MAP (M), RADIO (R).
+Wi-Fi multiplayer: www/net.js. Main menu > Wi-Fi multiplayer.
+Windows, furniture, cooking, water: www/features.js.
