@@ -40,7 +40,7 @@ function ai(z,dt){const p=g.p,d=Math.hypot(p.x-z.x,p.y-z.y);if(d>600&&Math.rando
   if(z.tt<=0)z.s='wander'}else if(Math.random()<dt*.3)z.a=Math.random()*7;
  const dx=Math.cos(z.a)*sp*dt,dy=Math.sin(z.a)*sp*dt,ox=z.x,oy=z.y;move(z,dx,dy);
  if(sp&&Math.hypot(z.x-ox,z.y-oy)<sp*dt*.3){const tx=(z.x+Math.cos(z.a)*10)/T|0,ty=(z.y+Math.sin(z.a)*10)/T|0,k=K(tx,ty);
-  if([4,9].includes(g.m[ty]?.[tx])&&z.s!='wander'){const win=g.m[ty][tx]==9;g.bar[k]=(g.bar[k]??(win?6:20))-dt*8;if(g.bar[k]<=0){g.m[ty][tx]=win?10:5;delete g.bar[k];say(win?'Glass shatters nearby!':'You hear a door give way.')}}else z.a+=2}}
+  if([4,9].includes(g.m[ty]?.[tx])&&z.s!='wander'){const win=g.m[ty][tx]==9;g.bar[k]=(g.bar[k]??(win?6:20))-dt*2.5;if(g.bar[k]<=0){g.m[ty][tx]=win?10:5;delete g.bar[k];say(win?'Glass shatters nearby!':'You hear a door give way.')}}else z.a+=2}}
 // ACTIONS
 function cap(){return g.p.tr?.includes('strong')?20:12}
 const weight=()=>g.p.inv.reduce((s,i)=>s+ITEMS[i.id].w,0);
@@ -301,4 +301,5 @@ let old='';draw=n=>{d(n);const p=g.p,h=[['HEALTH',p.hp,'#c4483c'],['STAMINA',p.s
 <script src="world.js"></script>
 <script src="features.js"></script>
 <script src="net.js"></script>
+<script src="more.js"></script>
 <script src="pc.js"></script>
