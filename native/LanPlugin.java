@@ -16,7 +16,7 @@ public class LanPlugin extends Plugin {
 
   NsdManager nsd(){return (NsdManager)getContext().getSystemService(Context.NSD_SERVICE);}
   void emit(String ev,int id,String data){JSObject o=new JSObject();o.put("id",id);o.put("data",data);notifyListeners(ev,o);}
-  void read(int id,Socket s){socks.put(id,s);new Thread(()->{
+  void read(int id,Socket s){socks.put(id,s);try{s.setTcpNoDelay(true);}catch(Exception e){}new Thread(()->{
     try{BufferedReader r=new BufferedReader(new InputStreamReader(s.getInputStream(),"UTF-8"));String l;while((l=r.readLine())!=null)emit("msg",id,l);}catch(Exception e){}
     if(socks.remove(id,s))emit("left",id,"");}).start();}
 

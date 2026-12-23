@@ -26,7 +26,7 @@ const ai0=ai;ai=(z,dt)=>{const all=[g.p,g.p2].filter(p=>p&&!p.down&&p.hp>0),d=p=
  as(t,()=>{const h=t.hp;ai0(z,dt);if(t.hp<h)t.hp=h-(h-t.hp)*DIFF[diff][1]*(has_('tough')?.7:1)})};
 // CO-OP: shared backpack, separate health
 const CAM=()=>g.p2&&!g.lan&&g.p.drive==null?{x:(g.p.x+g.p2.x)/2,y:(g.p.y+g.p2.y)/2}:g.p;
-const apart=()=>Math.abs(g.p.x-g.p2.x)>380||Math.abs(g.p.y-g.p2.y)>220,join=(a,b)=>{a.x=b.x;a.y=b.y};
+const apart=()=>!g.lan&&(Math.abs(g.p.x-g.p2.x)>380||Math.abs(g.p.y-g.p2.y)>220),join=(a,b)=>{a.x=b.x;a.y=b.y};
 let k2={},pad={};
 function use2(){const a=g.p,b=g.p2;if(!b||b.down||a.drive!=null)return;
  if(a.down&&Math.hypot(a.x-b.x,a.y-b.y)<24)return revive(a);
@@ -38,7 +38,7 @@ function act2(k){if(!g.p2||g.p2.down||paused())return;if(k=='enter')as(g.p2,()=>
 function step2(dt){const b=g.p2,a=g.p;if(b.inv!==a.inv)b.inv=a.inv;b.cd-=dt;
  const gp=navigator.getGamepads?.()[0];let dx=!!k2.arrowright-!!k2.arrowleft,dy=!!k2.arrowdown-!!k2.arrowup,run=k2[','];
  if(gp){if(Math.abs(gp.axes[0])>.4)dx=Math.sign(gp.axes[0]);if(Math.abs(gp.axes[1])>.4)dy=Math.sign(gp.axes[1]);run||=gp.buttons[5]?.pressed;for(const[i,k]of[[0,'enter'],[2,'/'],[1,'.']]){const on=gp.buttons[i]?.pressed;if(on&&!pad[i])act2(k);pad[i]=on}}
- if(a.drive!=null){join(b,a);b.moving=false;return}
+ if(a.drive==null)b.riding=false;else if(!g.lan||b.riding||Math.hypot(a.x-b.x,a.y-b.y)<40){b.riding=true;join(b,a);b.moving=false;return}
  b.moving=!b.down&&!!(dx||dy);run=run&&b.st>1&&b.moving;b.st=Math.max(0,Math.min(100,b.st+dt*(run?(has_('athlete',b)?-6:-12):6)));
  if(b.moving){b.fx=dx;b.fy=dx?0:dy;const l=Math.hypot(dx,dy),sp=k2.c?28:run?78:46,x=b.x,y=b.y;move(b,dx/l*sp*dt,dy/l*sp*dt);if(apart()){b.x=x;b.y=y}if(Math.random()<dt*2)as(b,()=>noise(b.x,b.y,run?110:k2.c?12:40))}}
 const up0=update;update=dt=>{if(paused())return;const a=g.p,b=g.p2,{st,food,water,x,y}=a,held=keys;if(a.down)keys={};up0(dt);keys=held;

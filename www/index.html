@@ -10,7 +10,7 @@ const ITEMS={beans:{n:'Canned beans',w:.5,food:30},apple:{n:'Apple',w:.2,food:12
 const LOOT={house:['beans','apple','water','bandage','knife','nails'],shop:['beans','beans','water','water','apple','bandage','parts'],shed:['plank','parts','nails','bat','parts'],road:[]};
 const HOUSES=[[6,6,11,9,'house'],[24,5,10,9,'house'],[44,6,12,9,'shop'],[64,7,9,8,'house'],[8,36,10,10,'house'],[30,38,12,9,'house'],[55,37,7,7,'shed']];
 let g,slot=null,keys={},open=null,msg='',msgT=0;
-const rnd=n=>Math.random()*n|0,say=m=>{msg=m;msgT=4},K=(x,y)=>x+','+y;
+const rnd=n=>Math.random()*n|0,say=m=>{if(g?.lan&&g.p===g.p2){g.p2.msg=m;g.p2.mt=Date.now()}else{msg=m;msgT=4}},K=(x,y)=>x+','+y;
 // WORLD: 0 grass,1 road,2 floor,3 wall,4 door,5 open door,6 container,7 tree,8 bed
 function newGame(){const m=Array.from({length:H},()=>Array(W).fill(0)),box={};
 for(let x=0;x<W;x++)for(let y=23;y<29;y++)m[y][x]=1;
