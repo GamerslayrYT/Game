@@ -25,25 +25,27 @@ const noise0=noise;noise=(x,y,r)=>noise0(x,y,has_('quiet')?r*.5:r);
 const ai0=ai;ai=(z,dt)=>{const all=[g.p,g.p2].filter(p=>p&&!p.down&&p.hp>0),d=p=>Math.hypot(p.x-z.x,p.y-z.y),t=all.sort((a,b)=>d(a)-d(b))[0];if(!t)return;
  as(t,()=>{const h=t.hp;ai0(z,dt);if(t.hp<h)t.hp=h-(h-t.hp)*DIFF[diff][1]*(has_('tough')?.7:1)})};
 // CO-OP: shared backpack, separate health
-const CAM=()=>g.p2&&!g.lan&&g.p.drive==null?{x:(g.p.x+g.p2.x)/2,y:(g.p.y+g.p2.y)/2}:g.p;
-const apart=()=>!g.lan&&(Math.abs(g.p.x-g.p2.x)>380||Math.abs(g.p.y-g.p2.y)>220),join=(a,b)=>{a.x=b.x;a.y=b.y};
+// The camera follows Player 1; Player 2 is free to explore independently.
+const CAM=()=>g.p;
+// Kept as a no-op for compatibility with any other code that references it.
+const apart=()=>false,join=(a,b)=>{a.x=b.x;a.y=b.y};
 let k2={},pad={};
 function use2(){const a=g.p,b=g.p2;if(!b||b.down||a.drive!=null)return;
  if(a.down&&Math.hypot(a.x-b.x,a.y-b.y)<24)return revive(a);
- as(b,()=>{const n=near();if(n&&[4,5,6,9,11].includes(g.m[n[1]][n[0]])){interact0();if(apart()||!g.lan&&(b.y>=GH*T)!=(a.y>=GH*T))join(a,b)}
+ as(b,()=>{const n=near();if(n&&[4,5,6,9,11].includes(g.m[n[1]][n[0]])){interact0()}
   else{const i=b.inv.findIndex(q=>q.id=='bandage'||q.id=='medkit');if(i>=0&&b.hp<80){b.hp=Math.min(100,b.hp+ITEMS[b.inv[i].id].heal);b.inv.splice(i,1);say('Player 2 patches up.');ui()}}})}
 function revive(p){const i=g.p.inv.findIndex(q=>q.id=='bandage'||q.id=='medkit');if(i<0)return say('Need a bandage to revive.');g.p.inv.splice(i,1);p.down=false;p.hp=35;say('Back on your feet.');ui()}
-const interact0=interact;interact=()=>{const a=g.p,b=g.p2;if(a.down)return;if(b?.down&&Math.hypot(a.x-b.x,a.y-b.y)<24)return revive(b);interact0();if(b&&!b.down&&(apart()||!g.lan&&(a.y>=GH*T)!=(b.y>=GH*T)))join(b,a)};
+const interact0=interact;interact=()=>{const a=g.p,b=g.p2;if(a.down)return;if(b?.down&&Math.hypot(a.x-b.x,a.y-b.y)<24)return revive(b);interact0()};
 function act2(k){if(!g.p2||g.p2.down||paused())return;if(k=='enter')as(g.p2,()=>{const w=g.p.inv.filter(i=>ITEMS[i.id].dmg&&i.id!=g.p.wear?.id).sort((x,y)=>!!ITEMS[y.id].gun-!!ITEMS[x.id].gun||ITEMS[y.id].dmg-ITEMS[x.id].dmg)[0];g.p.eq=w?.id;attack()});if(k=='/')use2();if(k=='.')as(g.p2,()=>barricade())}
 function step2(dt){const b=g.p2,a=g.p;if(b.inv!==a.inv)b.inv=a.inv;b.cd-=dt;
  const gp=navigator.getGamepads?.()[0];let dx=!!k2.arrowright-!!k2.arrowleft,dy=!!k2.arrowdown-!!k2.arrowup,run=k2[','];
  if(gp){if(Math.abs(gp.axes[0])>.4)dx=Math.sign(gp.axes[0]);if(Math.abs(gp.axes[1])>.4)dy=Math.sign(gp.axes[1]);run||=gp.buttons[5]?.pressed;for(const[i,k]of[[0,'enter'],[2,'/'],[1,'.']]){const on=gp.buttons[i]?.pressed;if(on&&!pad[i])act2(k);pad[i]=on}}
  if(a.drive==null)b.riding=false;else if(!g.lan||b.riding||Math.hypot(a.x-b.x,a.y-b.y)<40){b.riding=true;join(b,a);b.moving=false;return}
  b.moving=!b.down&&!!(dx||dy);run=run&&b.st>1&&b.moving;b.st=Math.max(0,Math.min(100,b.st+dt*(run?(has_('athlete',b)?-6:-12):6)));
- if(b.moving){b.fx=dx;b.fy=dx?0:dy;const l=Math.hypot(dx,dy),sp=k2.c?28:run?78:46,x=b.x,y=b.y;move(b,dx/l*sp*dt,dy/l*sp*dt);if(apart()){b.x=x;b.y=y}if(Math.random()<dt*2)as(b,()=>noise(b.x,b.y,run?110:k2.c?12:40))}}
+ if(b.moving){b.fx=dx;b.fy=dx?0:dy;const l=Math.hypot(dx,dy),sp=k2.c?28:run?78:46;move(b,dx/l*sp*dt,dy/l*sp*dt);if(Math.random()<dt*2)as(b,()=>noise(b.x,b.y,run?110:k2.c?12:40))}}
 const up0=update;update=dt=>{if(paused())return;const a=g.p,b=g.p2,{st,food,water,x,y}=a,held=keys;if(a.down)keys={};up0(dt);keys=held;
  if(has_('athlete')&&a.st<st)a.st+=(st-a.st)/2;if(has_('frugal')){if(a.food<food)a.food+=(food-a.food)*.4;if(a.water<water)a.water+=(water-a.water)*.4}
- if(!b)return;if(apart()&&a.drive==null&&Math.hypot(a.x-x,a.y-y)<8){a.x=x;a.y=y}step2(dt);
+ if(!b)return;step2(dt);
  for(const[p,o]of[[a,b],[b,a]]){if(p.hp<=0&&!p.down&&!o.down&&o.hp>0){p.down=true;say('Player down! Partner: use a bandage on them.')}if(p.down){if(o.down||o.hp<=0){a.hp=b.hp=0}else p.hp=1}}};
 const kd=onkeydown;onkeydown=e=>{const k=e.key.toLowerCase();if(k=='escape')return openMenu();if(paused())return;
  if(g.p2&&(k.startsWith('arrow')||[',','.','/','enter'].includes(k))){e.preventDefault();k2[k]=1;if(!e.repeat)act2(k);return}if(!g.p.down)kd(e)};
