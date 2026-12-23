@@ -20,8 +20,8 @@ const upW=update;update=dt=>{const t=g.t,hp=g.p.hp,p=g.p,x=X0();upW(dt);if(g.t==
  x.temp+=(aim-x.temp)*Math.min(1,m/60);if(x.temp<35.5){p.hp-=dt*.15;p.st=Math.max(0,p.st-dt*3)}
  if(p.hp<hp-5&&p.drive==null&&Math.random()<.4){x.bleed=1;say('You are bleeding. Use a bandage.')}if(x.bleed)p.hp-=dt*.5;
  g.cars?.forEach((c,i)=>{c.fuel??=20+rnd(60);if(p.drive===i){c.fuel=Math.max(0,c.fuel-Math.abs(c.v)*dt/90);if(!c.fuel)c.v=0}});
- x.seen[(p.x/T>>4)+','+(p.y/T>>4)]=1;
- for(const n of x.npc){if(Math.abs(n.x-p.x)>500||Math.abs(n.y-p.y)>350)continue;const z=g.z.find(z=>Math.hypot(z.x-n.x,z.y-n.y)<60);
+ const team=[p,g.p2].filter(Boolean);for(const q of team)x.seen[(q.x/T>>4)+','+(q.y/T>>4)]=1;
+ for(const n of x.npc){if(team.every(q=>Math.abs(n.x-q.x)>500||Math.abs(n.y-q.y)>350))continue;const z=g.z.find(z=>Math.hypot(z.x-n.x,z.y-n.y)<60);
   if(z)n.a=Math.atan2(n.y-z.y,n.x-z.x);else if(Math.random()<dt*.4)n.a=rnd(7);const ox=n.x,oy=n.y;move(n,Math.cos(n.a)*(z?40:14)*dt,Math.sin(n.a)*(z?40:14)*dt);if(n.x==ox&&n.y==oy)n.a+=2}};
 // zombie types: every 5th runner, every 7th night hunter
 const aiW=ai;ai=(z,dt)=>{z.k??=rnd(35);aiW(z,dt*(z.k%5==0?1.3:z.k%7==0&&night()>.3?1.35:1))};

@@ -1,7 +1,12 @@
 // WI-FI MULTIPLAYER: two devices, host runs the world. local network, no server or internet.
 let dc,linked,shadow,gOpen=null,tick=0,hosting=false,buf='',sentKeys='';
 const up_=()=>dc?.readyState=='open',isGuest=()=>!!g.guest,send=o=>{if(!up_()||dc.bufferedAmount>2e6)return;const s=JSON.stringify(o);for(let i=0;i<s.length;i+=16000)dc.send((i+16000<s.length?'+':'.')+s.slice(i,i+16000))};
-function link(){g.lan=1;g.p2??={x:g.p.x,y:g.p.y,hp:100,st:100,fx:0,fy:1,cd:0,stress:0,drive:null,tr:[],inv:g.p.inv};linked=g;shadow=g.m.map(r=>r.slice());gOpen=null;send({full:g})}
+function link(){g.lan=1;g.p2??={x:g.p.x,y:g.p.y,hp:100,st:100,fx:0,fy:1,cd:0,stress:0,drive:null,tr:[],inv:g.p.inv};houseSpawn(g.p2,g.p);linked=g;shadow=g.m.map(r=>r.slice());gOpen=null;send({full:g})}
+// player 2 starts inside a house: the one player 1 is in, or else the nearest
+function houseSpawn(o,host){const far=b=>Math.hypot((b[0]+b[2]/2)*T-host.x,(b[1]+b[3]/2)*T-host.y),gap=([x,y])=>Math.hypot(x-host.x,y-host.y);
+ for(const b of(g.B||[]).filter(b=>b[4]=='house'&&!b[5]).sort((a,b)=>far(a)-far(b))){const spots=[];
+  for(let y=b[1]+1;y<b[1]+b[3]-1;y++)for(let x=b[0]+1;x<b[0]+b[2]-1;x++){const s=[x*T+8,y*T+8];if(g.m[y][x]==2&&free(...s)&&gap(s)>=12)spots.push(s)}
+  if(!spots.length)continue;[o.x,o.y]=spots.sort((a,c)=>gap(a)-gap(c))[0];o.drive=null;o.riding=false;g.z=g.z.filter(z=>!inB(b,z.x,z.y));return}}
 const near2=o=>[g.p,g.p2].some(p=>Math.abs(o.x-p.x)<420&&Math.abs(o.y-p.y)<320);
 function snapshot(){if(!up_()||dc.bufferedAmount>30000)return;if(g!==linked)return link();g.z.forEach(z=>z.id??=rnd(1e9));const tiles=[];if(tick%5==0)g.m.forEach((r,y)=>r.forEach((v,x)=>{if(v!=shadow[y][x]){shadow[y][x]=v;tiles.push([x,y,v])}}));
  g.p.moving=!!(keys.w||keys.a||keys.s||keys.d);const x=g.x||{};
