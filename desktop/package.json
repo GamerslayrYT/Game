@@ -1,0 +1,3 @@
+{"name":"deadlands","version":"0.1.0","main":"main.js","description":"DEADLANDS","author":"DEADLANDS",
+"devDependencies":{"electron":"^38.0.0","electron-builder":"^26.0.0"},
+"build":{"appId":"com.deadlands.game","productName":"DEADLANDS","files":["main.js","www/**"],"win":{"target":"portable"},"portable":{"artifactName":"DEADLANDS.exe"}}}
