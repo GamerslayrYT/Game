@@ -9,3 +9,6 @@ Save the two SpriteCook images as `www/survivors.png` and `www/zombies.png`. The
 Expansion code: www/world.js. MAP (M), RADIO (R).
 Wi-Fi multiplayer: www/net.js. Main menu > Wi-Fi multiplayer.
 Windows, furniture, cooking, water: www/features.js.
+
+## Windows
+Actions > Build EXE, then download `deadlands-exe`. Wi-Fi multiplayer is Android only.
