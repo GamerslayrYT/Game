@@ -11,4 +11,4 @@ Wi-Fi multiplayer: www/net.js. Main menu > Wi-Fi multiplayer.
 Windows, furniture, cooking, water: www/features.js.
 
 ## Windows
-Actions > Build EXE, then download `deadlands-exe`. Wi-Fi multiplayer is Android only.
+Actions > Build EXE, then download `deadlands-exe`. Wi-Fi multiplayer works between PC and Android on the same network. Allow it through Windows Firewall.

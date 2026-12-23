@@ -16,13 +16,13 @@ function addWorld(){g.more=1;g.sow??={};const slot={n:g.B.filter(b=>b[5]).length
  for(let made=0,tries=0;made<45&&tries<9000;tries++){const x=2+rnd(W-4),y=2+rnd(GH-4),flat=road(x-2,y)&&road(x+2,y),tall=road(x,y-2)&&road(x,y+2);
   if(!road(x,y)||!(flat||tall)||g.cars.some(c=>Math.hypot(c.x-x*T,c.y-y*T)<90)||Math.hypot(x*T-g.p.x,y*T-g.p.y)<80)continue;
   g.cars.push({x:x*T+8,y:y*T+8,a:flat?0:1.57,v:0,hp:rnd(3)?45+rnd(55):5+rnd(30),col:['#a8392f','#3d6d8c','#c49a36','#6b7a52','#888f99'][rnd(5)]});made++}}
-const moreUp=update;update=dt=>{if(!g.guest&&g.B&&!g.more)addWorld();moreUp(dt);if(g.crash>0&&(g.crash-=dt)<=0){g.p.tired=Math.min(100,g.p.tired+40);say('The Rush wears off. You crash.')}};
+const moreUp=update;update=dt=>{if(!g.guest&&g.B&&!g.more)addWorld();moreUp(dt);if(!g.guest)for(const p of[g.p,g.p2])if(p?.crash>0&&(p.crash-=dt)<=0){p.tired=Math.min(100,p.tired+40);say('A Rush wears off. Crash.')}};
 const moreClick=$('ui').onclick;$('ui').onclick=e=>{const a=e.target.closest('button')?.dataset.a||'',n=+a.slice(4),p=g.p,it=a.startsWith('use_')&&p.inv[n],d=it&&ITEMS[it.id];
- if(!d||!(d.sow||d.drug))return moreClick(e);
+ if(g.guest||!d||!(d.sow||d.drug))return moreClick(e);
  if(d.sow){const x=(p.x/T|0)+Math.sign(p.fx),y=(p.y/T|0)+Math.sign(p.fy),k=K(x,y);if(![0,15].includes(g.m[y]?.[x]))return say('Face clear soil.');g.m[y][x]=12;g.crops[k]=g.day+d.sow[1];(g.sow??={})[k]=d.sow[0];say('Planted.')}
  else if(d.drug=='pills'){p.hp=Math.min(100,p.hp+15);p.stress=Math.max(0,p.stress-15);say('The pain dulls.')}
  else if(d.drug=='leaf'){p.stress=0;p.tired=Math.min(100,p.tired+10);p.food=Math.max(0,p.food-8);say('Calm, sleepy and hungry.')}
- else{if(g.crash>0){p.hp-=25;say('Too much. Your heart hammers.')}else say('A surge of energy.');p.st=100;p.tired=Math.max(0,p.tired-25);p.stress=Math.min(100,p.stress+25);g.crash=60}
+ else{if(p.crash>0){p.hp-=25;say('Too much. Your heart hammers.')}else say('A surge of energy.');p.st=100;p.tired=Math.max(0,p.tired-25);p.stress=Math.min(100,p.stress+25);p.crash=60}
  p.inv.splice(n,1);ui()};
 const moreUse=interact;interact=()=>{const s=g.p.drive==null&&near();if(s){const[x,y]=s,k=K(x,y),crop=g.sow?.[k];if(g.m[y][x]==12&&crop){
  if(g.day<g.crops[k])return say('Not ripe yet.');for(let i=2+rnd(2);i>0;i--)g.p.inv.push({id:crop,age:0,wet:0});

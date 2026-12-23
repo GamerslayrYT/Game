@@ -5,7 +5,7 @@ function link(){g.lan=1;g.p2??={x:g.p.x,y:g.p.y,hp:100,st:100,fx:0,fy:1,cd:0,str
 const near2=o=>[g.p,g.p2].some(p=>Math.abs(o.x-p.x)<420&&Math.abs(o.y-p.y)<320);
 function snapshot(){if(!up_())return;if(g!==linked)return link();const tiles=[];g.m.forEach((r,y)=>r.forEach((v,x)=>{if(v!=shadow[y][x]){shadow[y][x]=v;tiles.push([x,y,v])}}));
  g.p.moving=!!(keys.w||keys.a||keys.s||keys.d);const x=g.x||{};
- send({s:{p:g.p,p2:g.p2,z:g.z.filter(near2),cars:g.cars,t:g.t,day:g.day,rain:g.rain,bar:g.bar,drop:g.drop,lines:g.lines,crops:g.crops,dead:g.dead},x:{...x,npc:x.npc?.filter(near2)},tiles,box:tick++%5&&!gOpen?0:g.box,open:gOpen,msg,msgT})}
+ send({s:{p:g.p,p2:g.p2,z:g.z.filter(near2),cars:g.cars,t:g.t,day:g.day,rain:g.rain,bar:g.bar,drop:g.drop,lines:g.lines,crops:g.crops,sow:g.sow,dead:g.dead},x:{...x,npc:x.npc?.filter(near2)},tiles,box:tick++%5&&!gOpen?0:g.box,open:gOpen,msg,msgT})}
 setInterval(()=>{if(!up_())return;if(hosting)return snapshot();if(!isGuest())return;const k={arrowup:!!keys.w,arrowdown:!!keys.s,arrowleft:!!keys.a,arrowright:!!keys.d,',':!!keys.shift,c:!!keys.c},s=JSON.stringify(k);if(s!=sentKeys){sentKeys=s;send({keys:k})}},100);
 // guest's action runs on the host as player 2, without touching the host's screen
 function asGuest(fn){const o=open,l=lootOnly,h=$('ui').hidden;open=gOpen;try{as(g.p2,fn)}finally{gOpen=open;open=o;lootOnly=l;$('ui').hidden=h;ui()}snapshot()}
