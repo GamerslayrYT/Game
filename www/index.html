@@ -23,7 +23,7 @@ box[K(7,7)]=['beans','beans','water','apple','bandage','parts','knife','hammer',
 g={m,box,bar:{},t:8*60,day:1,rain:0,p:{x:11*T,y:10*T,hp:100,st:100,food:80,water:80,tired:0,stress:0,inv:[],eq:null,fx:0,fy:1,cd:0},z:[]};
 while(g.z.length<35){const x=rnd(W),y=rnd(H);if(m[y][x]<3&&Math.hypot(x-11,y-10)>18)g.z.push({x:x*T+8,y:y*T+8,hp:60,s:'wander',a:Math.random()*7,tt:0,cd:0,v:rnd(3)})}
 open=null;say('Day 1. Search the house. Stay quiet.');ui()}
-const tile=(x,y)=>(g.m[y/T|0]||[])[x/T|0]??3,solid=v=>[3,4,6,7,8,9,14].includes(v);
+const tile=(x,y)=>(g.m[y/T|0]||[])[x/T|0]??3,solid=v=>[3,4,6,7,8,9,14,16,18,19,20].includes(v);
 const free=(x,y)=>![[-4,-4],[4,-4],[-4,4],[4,4]].some(([a,b])=>solid(tile(x+a,y+b)))&&!g.cars?.some((c,i)=>i!==g.p.drive&&Math.hypot(c.x-x,c.y-y)<12);
 const move=(e,dx,dy)=>{if(free(e.x+dx,e.y))e.x+=dx;if(free(e.x,e.y+dy))e.y+=dy};
 function see(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y);for(let i=6;i<d;i+=6){const v=tile(a.x+(b.x-a.x)*i/d,a.y+(b.y-a.y)*i/d);if(v==3||v==4||v==7||(v==9&&g.bar[K((a.x+(b.x-a.x)*i/d)/T|0,(a.y+(b.y-a.y)*i/d)/T|0)]))return false}return true}
@@ -259,7 +259,7 @@ const j=$('joy'),stop=()=>{keys.w=keys.a=keys.s=keys.d=0},steer=e=>{const r=j.ge
  keys.a=far&&x<-Math.abs(y)*.4;keys.d=far&&x>Math.abs(y)*.4;keys.w=far&&y<-Math.abs(x)*.4;keys.s=far&&y>Math.abs(x)*.4};
 j.onpointerdown=e=>{j.setPointerCapture(e.pointerId);steer(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))steer(e)};j.onpointerup=j.onpointercancel=stop;
 // AUTOSAVE
-const auto=()=>{try{if(g.p.hp>0)localStorage.setItem('deadlandsauto',JSON.stringify({v:3,g}))}catch{}};
+const auto=()=>{try{if(g.p.hp>0&&!g.guest)localStorage.setItem('deadlandsauto',JSON.stringify({v:3,g}))}catch{}};
 try{const d=JSON.parse(localStorage.getItem('deadlandsauto'));if(d?.v==3&&d.g?.p){g=d.g;ui();say('Autosave restored.')}}catch{}
 setInterval(auto,15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){auto();stop()}})}
 </script>
@@ -286,3 +286,5 @@ let old='';draw=n=>{d(n);const p=g.p,h=[['HEALTH',p.hp,'#c4483c'],['STAMINA',p.s
 </script>
 <script src="extra.js"></script>
 <script src="world.js"></script>
+<script src="features.js"></script>
+<script src="net.js"></script>

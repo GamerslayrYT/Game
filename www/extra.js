@@ -25,22 +25,22 @@ const noise0=noise;noise=(x,y,r)=>noise0(x,y,has_('quiet')?r*.5:r);
 const ai0=ai;ai=(z,dt)=>{const all=[g.p,g.p2].filter(p=>p&&!p.down&&p.hp>0),d=p=>Math.hypot(p.x-z.x,p.y-z.y),t=all.sort((a,b)=>d(a)-d(b))[0];if(!t)return;
  as(t,()=>{const h=t.hp;ai0(z,dt);if(t.hp<h)t.hp=h-(h-t.hp)*DIFF[diff][1]*(has_('tough')?.7:1)})};
 // CO-OP: shared backpack, separate health
-const CAM=()=>g.p2&&g.p.drive==null?{x:(g.p.x+g.p2.x)/2,y:(g.p.y+g.p2.y)/2}:g.p;
+const CAM=()=>g.p2&&!g.lan&&g.p.drive==null?{x:(g.p.x+g.p2.x)/2,y:(g.p.y+g.p2.y)/2}:g.p;
 const apart=()=>Math.abs(g.p.x-g.p2.x)>380||Math.abs(g.p.y-g.p2.y)>220,join=(a,b)=>{a.x=b.x;a.y=b.y};
 let k2={},pad={};
 function use2(){const a=g.p,b=g.p2;if(!b||b.down||a.drive!=null)return;
  if(a.down&&Math.hypot(a.x-b.x,a.y-b.y)<24)return revive(a);
- as(b,()=>{const n=near();if(n&&[4,5,6,9,11].includes(g.m[n[1]][n[0]])){interact0();if(apart()||(b.y>=GH*T)!=(a.y>=GH*T))join(a,b)}
+ as(b,()=>{const n=near();if(n&&[4,5,6,9,11].includes(g.m[n[1]][n[0]])){interact0();if(apart()||!g.lan&&(b.y>=GH*T)!=(a.y>=GH*T))join(a,b)}
   else{const i=b.inv.findIndex(q=>q.id=='bandage'||q.id=='medkit');if(i>=0&&b.hp<80){b.hp=Math.min(100,b.hp+ITEMS[b.inv[i].id].heal);b.inv.splice(i,1);say('Player 2 patches up.');ui()}}})}
 function revive(p){const i=g.p.inv.findIndex(q=>q.id=='bandage'||q.id=='medkit');if(i<0)return say('Need a bandage to revive.');g.p.inv.splice(i,1);p.down=false;p.hp=35;say('Back on your feet.');ui()}
-const interact0=interact;interact=()=>{const a=g.p,b=g.p2;if(a.down)return;if(b?.down&&Math.hypot(a.x-b.x,a.y-b.y)<24)return revive(b);interact0();if(b&&!b.down&&(apart()||(a.y>=GH*T)!=(b.y>=GH*T)))join(b,a)};
+const interact0=interact;interact=()=>{const a=g.p,b=g.p2;if(a.down)return;if(b?.down&&Math.hypot(a.x-b.x,a.y-b.y)<24)return revive(b);interact0();if(b&&!b.down&&(apart()||!g.lan&&(a.y>=GH*T)!=(b.y>=GH*T)))join(b,a)};
 function act2(k){if(!g.p2||g.p2.down||paused())return;if(k=='enter')as(g.p2,()=>{const w=g.p.inv.filter(i=>ITEMS[i.id].dmg&&i.id!=g.p.wear?.id).sort((x,y)=>!!ITEMS[y.id].gun-!!ITEMS[x.id].gun||ITEMS[y.id].dmg-ITEMS[x.id].dmg)[0];g.p.eq=w?.id;attack()});if(k=='/')use2();if(k=='.')as(g.p2,()=>barricade())}
 function step2(dt){const b=g.p2,a=g.p;if(b.inv!==a.inv)b.inv=a.inv;b.cd-=dt;
  const gp=navigator.getGamepads?.()[0];let dx=!!k2.arrowright-!!k2.arrowleft,dy=!!k2.arrowdown-!!k2.arrowup,run=k2[','];
  if(gp){if(Math.abs(gp.axes[0])>.4)dx=Math.sign(gp.axes[0]);if(Math.abs(gp.axes[1])>.4)dy=Math.sign(gp.axes[1]);run||=gp.buttons[5]?.pressed;for(const[i,k]of[[0,'enter'],[2,'/'],[1,'.']]){const on=gp.buttons[i]?.pressed;if(on&&!pad[i])act2(k);pad[i]=on}}
  if(a.drive!=null){join(b,a);b.moving=false;return}
  b.moving=!b.down&&!!(dx||dy);run=run&&b.st>1&&b.moving;b.st=Math.max(0,Math.min(100,b.st+dt*(run?(has_('athlete',b)?-6:-12):6)));
- if(b.moving){b.fx=dx;b.fy=dx?0:dy;const l=Math.hypot(dx,dy),sp=run?78:46,x=b.x,y=b.y;move(b,dx/l*sp*dt,dy/l*sp*dt);if(apart()){b.x=x;b.y=y}if(Math.random()<dt*2)as(b,()=>noise(b.x,b.y,run?110:40))}}
+ if(b.moving){b.fx=dx;b.fy=dx?0:dy;const l=Math.hypot(dx,dy),sp=k2.c?28:run?78:46,x=b.x,y=b.y;move(b,dx/l*sp*dt,dy/l*sp*dt);if(apart()){b.x=x;b.y=y}if(Math.random()<dt*2)as(b,()=>noise(b.x,b.y,run?110:k2.c?12:40))}}
 const up0=update;update=dt=>{if(paused())return;const a=g.p,b=g.p2,{st,food,water,x,y}=a,held=keys;if(a.down)keys={};up0(dt);keys=held;
  if(has_('athlete')&&a.st<st)a.st+=(st-a.st)/2;if(has_('frugal')){if(a.food<food)a.food+=(food-a.food)*.4;if(a.water<water)a.water+=(water-a.water)*.4}
  if(!b)return;if(apart()&&a.drive==null&&Math.hypot(a.x-x,a.y-y)<8){a.x=x;a.y=y}step2(dt);
@@ -56,7 +56,7 @@ const actor0=actor;actor=(kind,e,x,y,now,walk,face,hit,hurt,shirt,skin)=>{if(ART
  rect('#252a38',-4+s*2,2,3,6-Math.max(0,s)*2);rect('#252a38',1-s*2,2,3,6-Math.max(0,-s)*2);
  rect(c,-4,-5+bob,8,8);rect(hurt?'#fff':skin,-3,-12+bob,7,7);rect(Z?'#2f3a22':'#2a1b10',-3,-13+bob,7,3);rect(Z?'#e33':'#111',2,-9+bob,2,2);
  if(Z){rect(skin,2,-4+bob+s,hit?11:8,2);rect(skin,1,-1+bob-s,hit?10:7,2)}else if(hit){rect(skin,3,-3+bob,8,2);rect('#bbb',10,-5+bob,3,5)}else{rect(c,-6+s*2,-4+bob,2,6);rect(skin,4-s*2,-4+bob,2,6)}X.restore()};
-function drawP2(now){const b=g.p2;if(b&&g.p.drive==null){actor('survivor',b,b.x,b.y,now,b.moving,b.fx,b.cd>.3,false,'#3f8f7a','#c08a62');X.fillStyle='#8fe';X.font='8px monospace';X.fillText(`P2 ${Math.max(0,b.hp)|0}`,b.x-10,b.y-17)}
+function drawP2(now){const b=g.p2;if(b&&g.p.drive==null){actor('survivor',b,b.x,b.y,now,b.moving,b.fx,b.cd>.3,false,'#3f8f7a','#c08a62');X.fillStyle='#8fe';X.font='8px monospace';X.fillText(`P${g.guest?1:2} ${Math.max(0,b.hp)|0}`,b.x-10,b.y-17)}
  fx=fx.filter(f=>now-f.t<90);for(const f of fx){X.strokeStyle='#ffe9a0';X.lineWidth=1;X.beginPath();X.moveTo(f.x,f.y);X.lineTo(f.a,f.b);X.stroke();rect('#fc6',f.x-3,f.y-3,6,6)}}
 // MAIN MENU
 const M=document.createElement('div');M.id='main';document.body.append(M);

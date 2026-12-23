@@ -47,7 +47,7 @@ const clickW=$('ui').onclick;$('ui').onclick=e=>{const b=e.target.closest('butto
  if(b.dataset.c=='stew'&&!powered()&&!nearThing('fire',48))return say('Cooking needs power or a campfire.');
  if(b.dataset.c=='generator'&&level('Crafting')<1)return say('Needs Crafting level 1.');
  const len=p.inv.length,key=p.inv.map(i=>i.id)+'';clickW(e);const changed=key!=p.inv.map(i=>i.id)+'';
- if(b.dataset.c&&changed)xp(b.dataset.c=='stew'?'Cooking':'Crafting');if((id=='bandage'||id=='medkit')&&changed){x.bleed=0;xp('First aid')}};
+ if(b.dataset.c&&changed)xp(b.dataset.c=='stew'||ITEMS[b.dataset.c]?.cooked?'Cooking':'Crafting');if((id=='bandage'||id=='medkit')&&changed){x.bleed=0;xp('First aid')}};
 function stash(){const q=road(),k=K(q.x/T|0,q.y/T|0);(g.drop??={})[k]=['beans','water','medkit','battery','fuel','ammo9'].map(id=>({id,age:0}));X0().marks.push({...q,c:'#fc4'});return q}
 function radio(){const p=g.p,x=X0();if(!x.grid&&!nearThing('gen',320)){const i=p.inv.findIndex(q=>q.id=='battery');if(i<0)return say('Radio needs a battery or power.');p.inv.splice(i,1);ui()}
  if(x.w==5)return say('Radio: static. The storm kills the signal.');
