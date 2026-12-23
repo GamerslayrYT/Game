@@ -4,7 +4,7 @@ Open Actions > Build APK, wait for it to finish, download the `deadlands-apk` ar
 The game is in `www/index.html`.
 
 ## Character art
-Save the two SpriteCook images as `www/survivors.png` and `www/zombies.png`. The game cuts them apart at load.
+Save the SpriteCook survivor as `www/survivor.png` and the zombie as `www/zombie.png`.
 
 Expansion code: www/world.js. MAP (M), RADIO (R).
 Wi-Fi multiplayer: www/net.js. Main menu > Wi-Fi multiplayer.
